@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Svitik</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:#0b0b0c;color:#fff;height:100vh;display:flex;flex-direction:column}
+.top{padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.l{display:flex;align-items:center;gap:10px}
+.ava{width:36px;height:36px;background:linear-gradient(90deg,#18b2b2 45%,#fff 65%);border-radius:50%;display:flex;justify-content:center;align-items:center;font-weight:900;font-size:14px}
+.st{font-size:11px;color:#18b2b2;display:block;margin-top:1px}
+.c{background:#18181b;border:1px solid #27272a;color:#a1a1aa;padding:7px 12px;border-radius:12px;font-size:12px;cursor:pointer}
+.ms{flex:1;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.ct{margin:auto;font-size:22px;font-weight:600}
+.m{max-width:90%;padding:12px 16px;border-radius:18px;font-size:15px;line-height:1.5;white-space:pre-line;display:flex;flex-direction:column;gap:6px}
+.gr{display:flex;flex-wrap:wrap;gap:4px}
+.gr img{width:48%;border-radius:10px;object-fit:cover;max-height:140px}
+.gr.one img{width:100%;max-height:220px}
+.u{background:#222226;align-self:flex-end}
+.b{color:#e4e4e7;align-self:flex-start}
+.src{font-size:11px;color:#18b2b2;margin-bottom:2px}
+.dt{display:flex;flex-direction:column;gap:6px;padding:6px 4px;align-self:flex-start}
+.dt span{font-size:12px;color:#18b2b2}
+.dots{display:flex;gap:5px}
+.dots i{width:7px;height:7px;background:#a1a1aa;border-radius:50%;animation:w 1.1s infinite}
+.dots i:nth-child(2){animation-delay:.18s}
+.dots i:nth-child(3){animation-delay:.36s}
+@keyframes w{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-6px);opacity:1}}
+.pb{background:#141417;padding:6px 16px;display:none;align-items:center;justify-content:space-between;gap:8px}
+.pr{display:flex;gap:6px;overflow-x:auto}
+.pr img{height:42px;width:42px;object-fit:cover;border-radius:6px;flex-shrink:0}
+.mn{background:#18181b;border-top:1px solid #27272a;padding:8px 16px;display:none;gap:8px}
+.mi{flex:1;background:#222226;padding:10px;border-radius:12px;font-size:14px;text-align:center;cursor:pointer}
+.bot{padding:8px 12px 28px}
+.bar{background:#1c1c20;border-radius:26px;padding:6px 8px;display:flex;gap:8px;border:1px solid #27272a}
+input{flex:1;padding:8px;border:0;background:transparent;color:#fff;font-size:15px;outline:none;min-width:0}
+.s,.pl{border:0;border-radius:50%;width:36px;height:36px;font-weight:bold;flex-shrink:0;cursor:pointer}
+.pl{background:#27272a;color:#fff;font-size:18px}
+.s{background:#fff;color:#000}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="l">
+    <div class="ava">SV</div>
+    <div><b>Svitik</b><span class="st" id="st">● в сети</span></div>
+  </div>
+  <button type="button" class="c" id="btnClr">Новый чат</button>
+</div>
+
+<div class="ms" id="b"><div class="ct">С чего нам начать?</div></div>
+
+<div class="pb" id="pb">
+  <div class="pr" id="pr"></div>
+  <button type="button" class="c" id="btnRm">✕</button>
+</div>
+
+<div class="mn" id="mn">
+  <div class="mi" id="btnGal">Галерея (до 5)</div>
+  <div class="mi" id="btnCam">Камера</div>
+</div>
+
+<div class="bot">
+  <div class="bar">
+    <input type="file" id="fl" style="display:none">
+    <button type="button" class="pl" id="btnPlus">+</button>
+    <input id="i" type="text" placeholder="Чем я могу помочь вам...">
+    <button type="button" class="s" id="btnSend">^</button>
+  </div>
+</div>
+
+<script>
+(function() {
+  var nm = "", im = [], lst = "", tm = 0;
+  var D = {
+    hi: ["Дароу! Как настрой?", "Салют! Чё как сам?", "Здарова! Рассказывай что нового.", "Привет! Как день проходит?"],
+    hw: ["Всё чётко, на полном вайбе! Чем займёмся?", "Пушка! Сижу на связи, жду движа. Чё нового?", "Всё ровно! Готов разносить. Какой план?"],
+    cs: ["Погнали! Какую карту пикаем — Мираж или Даст?", "Я только за! Размялся уже
+или сразу в катку?", "О, катка — это мы любим! В Premier или на фейсит?"],
+    ok: ["Вообще база! Продолжаем.", "Чётко, договорились!", "Согласен на все сто!"],
+    no: ["Ладно-ладно, отбой!", "Окей, без проблем. Меняем тему?"],
+    gd: ["Рад слышать! Какой дальше план?", "Вообще пушка! Чё делать будем?"],
+    ph: ["Чёткий кадр! Что на фотках?", "Заценил подборку! Норм вайб."]
+  };
+
+  function pk(k, n) {
+    var a = D[k], r = a[Math.floor(Math.random() * a.length)];
+    if (r === lst && a.length > 1) return pk(k, n);
+    lst = r;
+    return r.replace("!", n + "!");
+  }
+
+  function shw() {
+    var p = document.getElementById("pr");
+    p.innerHTML = "";
+    im.forEach(function(u) {
+      var g = document.createElement("img");
+      g.src = u;
+      p.appendChild(g);
+    });
+    document.getElementById("pb").style.display = im.length ? "flex" : "none";
+  }
+
+  function rm() {
+    im = [];
+    shw();
+  }
+
+  function pkf(c) {
+    document.getElementById("mn").style.display = "none";
+    var f = document.getElementById("fl");
+    f.accept = "image/*";
+    if (c) {
+      f.removeAttribute("multiple");
+      f.setAttribute("capture", "environment");
+    } else {
+      f.removeAttribute("capture");
+      f.setAttribute("multiple", "multiple");
+    }
+    f.click();
+  }
+
+  function add(t, u, ps, sr) {
+    var b = document.getElementById("b");
+    var c = b.querySelector(".ct");
+    var w = document.getElementById("wt");
+    if (c) c.remove();
+    if (w) w.remove();
+    document.getElementById("st").innerText = "● в сети";
+
+    var d = document.createElement("div");
+    d.className = u ? "m u" : "m b";
+
+    if (sr) {
+      var lb = document.createElement("div");
+      lb.className = "src";
+      lb.innerText = sr;
+      d.appendChild(lb);
+    }
+    if (ps && ps.length) {
+      var gr = document.createElement("div");
+      gr.className = ps.length === 1 ? "gr one" : "gr";
+      ps.forEach(function(x) {
+        var g = document.createElement("img");
+        g.src = x;
+        gr.appendChild(g);
+      });
+      d.appendChild(gr);
+    }
+    if (t) {
+      var s = document.createElement("div");
+      s.innerText = t;
+      d.appendChild(s);
+    }
+    b.appendChild(d);
+    b.scrollTop = b.scrollHeight;
+  }
+
+  function wt(tx) {
+    var b = document.getElementById("b");
+    var w = document.getElementById("wt");
+    if (w) w.remove();
+    document.getElementById("st").innerText = tx ? "● " + tx : "● печатает...";
+    var d = document.createElement("div");
+    d.id = "wt";
+    d.className = "dt";
+    d.innerHTML = (tx ? "<span>" + tx + "</span>" : "") + '<div class="dots"><i></i><i></i><i></i></div>';
+    b.appendChild(d);
+    b.scrollTop = b.scrollHeight;
+  }
+
+  function web(q, n) {
+    var cq = q.replace(/^(найди|погугли|загугли|что такое|кто такой|кто такая|расскажи про|про)\s+/i, "").replace(/[?]/g, "").trim();
+    wt("Ищу с интернета...");
+    var u = "https://wikipedia.org" + encodeURIComponent(cq) + "&srlimit=1&format=json&origin=*";
+    fetch(u)
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        var h = d.query && d.query.search && d.query.search[0];
+        if (h) {
+          var clean = h.snippet.replace(/<[^>]+>/g, "").replace(/&quot;/g, '"');
+          add(h.title + " — " + clean, 0, [], "🌐 Ищу с интернета • Найдено");
+        } else {
+          add("По запросу «" + cq + "» ничего не нашлось" + n + ".", 0, [], "");
+        }
+      })
+      .catch(function() {
+        add("Ошибка сети при поиске.", 0, [], "");
+      });
+  }
+
+  function rep(s, p) {
+    var l = s.toLowerCase().replace(/[!.,?+]/g, "").trim();
+    var n = nm ? ", " + nm : "";
+    var w = l.split(/\s+/);
+
+    if (p && !l) {
+      return p.length > 1 ? "Ого, сразу " + p.length + " фотки закинул" + n + "! Чёткая подборка, что на них?" : pk("ph", n);
+    }
+    for (var j = 0; j < w.length - 1; j++) {
+      if (w[j] === "зовут") {
+        nm = s.split(/\s+/)[j + 1].replace(/[!.,?]/g, "");
+        return "О, " + nm + ", рад видеть! Погнали общаться."
+;
+      }
+    }
+    if (/^(вась\s*вась|вась|вася|васёк|васек)$/.test(l)) return "На связи, бро" + n + "! Чё каво?";
+    if (/^(д+а+|ага+|угу+|ясн+)$/.test(l) || /конечн|канеш/.test(l)) return pk("ok", n);
+    if (/^(н+е+т*|неа+|ноу+)$/.test(l)) return pk("no", n);
+    if (/как ты|ты как|а ты|как сам|че ты|чё ты|как дела|кд|чд/.test(l)) return pk("hw", n);
+    if (/окей|норм|отличн|хорош|супер|кайф/.test(l)) return pk("gd", n);
+    if (/получит|поддерж|тильт|не верю/.test(l)) {
+      return "Слушай" + n + ", у тебя точно всё получится:\n\n1. Рост приходит через попытки и разбор ошибок.\n2. Дисциплина и спокойная голова решают даже в самых сложных моментах.\n\nНе тильтуй и не загоняй себя — у тебя отличный старт!";
+    }
+    if (/^(кс|cs|поигра|катка|фейсит|премьер)/.test(l) || /поиграем/.test(l)) return pk("cs", n);
+    if (/^(пр|прив|даро|здаро|здоро|салам|хай|салют|ку)/.test(l)) return pk("hi", n);
+
+    if (/погод/.test(l)) {
+      var c = w.length > 1 ? w[w.length - 1] : "Москва";
+      wt("Ищу с интернета...");
+      fetch("https://wttr.in" + encodeURIComponent(c) + "?lang=ru&format=3")
+        .then(function(r) { return r.text(); })
+        .then(function(t) { add(t, 0, [], "🌐 Ищу с интернета • Погода"); })
+        .catch(function() { add("Не удалось получить погоду" + n + ".", 0, [], ""); });
+      return "";
+    }
+
+    if (/^[0-9+\-*/(). ]+$/.test(s)) {
+      try {
+        var res = Function("return (" + s + ")")();
+        return "Ответ: " + res;
+      } catch (e) {}
+    }
+
+    web(s, n);
+    return "";
+  }
+
+  function go() {
+    var i = document.getElementById("i");
+    var v = i.value.trim();
+    var ps = im.slice();
+    if (!v && !ps.length) return;
+
+    add(v, 1, ps, "");
+    i.value = "";
+    rm();
+    wt("");
+    clearTimeout(tm);
+
+    var r = rep(v, ps);
+    if (r) {
+      var dl = r.length > 120 ? 1800 : 1100;
+      tm = setTimeout(function() { add(r, 0, [], ""); }, dl);
+    }
+  }
